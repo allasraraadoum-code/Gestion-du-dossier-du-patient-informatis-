@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPI - Dossier Patient Informatisé</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            height: calc(100vh - 200px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #f8f9fa;
+            border-right: 2px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar button:hover {
+            background: #764ba2;
+            transform: translateX(5px);
+        }
+
+        .sidebar button.active {
+            background: #764ba2;
+            border-left: 4px solid #fff;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .patient-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .patient-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .patient-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .patient-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .patient-info {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .consultation-item {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .exam-item {
+            background: #f0f4ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .result-item {
+            background: #fff4e6;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-reviewed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .report-container {
+            background: white;
+            border: 2px solid #667eea;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+            page-break-after: always;
+        }
+
+        .report-header {
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .report-header h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .report-section {
+            margin: 20px 0;
+        }
+
+        .report-section h4 {
+            color: #764ba2;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .report-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .report-item strong {
+            color: #333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 2px solid #ddd;
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .sidebar button {
+                flex-shrink: 0;
+                width: auto;
+                padding: 10px 15px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                display: block;
+                height: auto;
+            }
+
+            .section {
+                display: none;
+            }
+
+            .section.print-active {
+                display: block;
+            }
+
+            button {
+                display: none;
+            }
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 DPI - Dossier Patient Informatisé</h1>
+            <p>Système de Gestion des Dossiers Médicaux Électroniques</p>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <button class="nav-btn active" data-section="patients">👥 Gestion Patients</button>
+                <button class="nav-btn" data-section="consultations">📋 Consultations</button>
+                <button class="nav-btn" data-section="examens">🔬 Examens</button>
+                <button class="nav-btn" data-section="resultats">📊 Résultats</button>
+                <button class="nav-btn" data-section="rapport">📄 Rapports Médicaux</button>
+                <button class="nav-btn" data-section="dossier">📁 Dossier Patient</button>
+            </div>
+
+            <div class="content-area">
+                <!-- SECTION 1: GESTION DES PATIENTS -->
+                <section id="patients" class="section active">
+                    <h2>👥 Gestion des Patients</h2>
+                    
+                    <div class="info-box">
+                        <strong>ℹ️ Créer un nouveau dossier patient</strong><br>
+                        Remplissez les informations ci-dessous pour créer le dossier d'un nouveau patient.
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group">
+                                <label>Nom et Prénoms *</label>
+                                <input type="text" id="nomPatient" placeholder="Ex: Dupont Jean">
+                            </div>
+                            <div class="form-group">
+                                <label>Date de Naissance *</label>
+                                <input type="date" id="dateNaissancePatient">
+                            </div>
+                            <div class="form-group">
+                                <label>Sexe *</label>
+                                <select id="sexePatient">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="Masculin">Masculin</option>
+                                    <option value="Féminin">Féminin</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="emailPatient" placeholder="patient@exemple.com">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>Numéro de Téléphone *</label>
+                                <input type="text" id="telephonePatient" placeholder="+237 XXX XX XX XX">
+                            </div>
+                            <div class="form-group">
+                                <label>Adresse</label>
+                                <textarea id="adressePatient" rows="3" placeholder="Adresse complète du patient"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Groupe Sanguin</label>
+                                <select id="groupeSanguin">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="creerPatient()">✅ Créer le Dossier Patient</button>
+
+                    <h3 style="margin-top: 40px; margin-bottom: 20px;">Patients Enregistrés</h3>
+                    <div id="listePatients" class="patient-list"></div>
+                </section>
+
+                <!-- SECTION 2: CONSULTATIONS -->
+                <section id="consultations" class="section">
+                    <h2>📋 Enregistrement des Consultations</h2>
+                    
+                    <div class="info-box">
+                        <strong>ℹ️ Enregistrer une nouvelle consultation</strong><br>
+                        Sélectionnez un patient et remplissez les détails de la consultation.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sélectionner un Patient *</label>
+                        <select id="patientConsultation">
+                            <option value="">-- Sélectionner un patient --</option>
+                        </select>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group">
+                                <label>Date de Consultation *</label>
+                                <input type="date" id="dateConsultation">
+                            </div>
+                            <div class="form-group">
+                                <label>Motif de la Consultation *</label>
+                                <input type="text" id="motifConsultation" placeholder="Ex: Douleur abdominale">
+                            </div>
+                            <div class="form-group">
+                                <label>Médecin Traitant *</label>
+                                <input type="text" id="medecinConsultation" placeholder="Nom du médecin">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>Tension Artérielle</label>
+                                <input type="text" id="tensionArtielle" placeholder="120/80 mmHg">
+                            </div>
+                            <div class="form-group">
+                                <label>Fréquence Cardiaque (bpm)</label>
+                                <input type="number" id="frequenceCardiaque" placeholder="60-100">
+                            </div>
+                            <div class="form-group">
+                                <label>Température (°C)</label>
+                                <input type="number" id="temperature" step="0.1" placeholder="36.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Diagnostic Préliminaire *</label>
+                        <textarea id="diagnosticPreliminaire" rows="4" placeholder="Observations et diagnostic préliminaire..."></textarea>
+                    </div>
+
+                    <button onclick="creerConsultation()">✅ Enregistrer la Consultation</button>
+
+                    <h3 style="margin-top: 40px; margin-bottom: 20px;">Consultations Enregistrées</h3>
+                    <div id="listeConsultations"></div>
+                </section>
+
+                <!-- SECTION 3: EXAMENS -->
+                <section id="examens" class="section">
+                    <h2>🔬 Prescription des Examens</h2>
+                    
+                    <div class="info-box">
+                        <strong>ℹ️ Prescrire un nouvel examen</strong><br>
+                        Sélectionnez un patient et le type d'examen à prescrire.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sélectionner un Patient *</label>
+                        <select id="patientExamen">
+                            <option value="">-- Sélectionner un patient --</option>
+                        </select>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group">
+                                <label>Type d'Examen *</label>
+                                <select id="typeExamen">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="Prise de Sang">Prise de Sang (Hémogramme)</option>
+                                    <option value="Radiographie">Radiographie</option>
+                                    <option value="Échographie">Échographie</option>
+                                    <option value="ECG">ECG (Électrocardiogramme)</option>
+                                    <option value="IRM">IRM (Imagerie par Résonance Magnétique)</option>
+                                    <option value="Scanner">Scanner (CT Scan)</option>
+                                    <option value="Analyse d'Urine">Analyse d'Urine</option>
+                                    <option value="Test Glycémie">Test Glycémie</option>
+                                    <option value="Biochimie">Biochimie Sanguine</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date Prescrite *</label>
+                                <input type="date" id="datePrescription">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>Médecin Prescripteur *</label>
+                                <input type="text" id="medecinPrescripteur" placeholder="Nom du médecin">
+                            </div>
+                            <div class="form-group">
+                                <label>Indication Médicale</label>
+                                <input type="text" id="indicationExamen" placeholder="Raison de l'examen">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes Complémentaires</label>
+                        <textarea id="notesExamen" rows="3" placeholder="Instructions spéciales pour le patient..."></textarea>
+                    </div>
+
+                    <button onclick="prescrireExamen()">✅ Prescrire l'Examen</button>
+
+                    <h3 style="margin-top: 40px; margin-bottom: 20px;">Examens Prescrits</h3>
+                    <div id="listeExamens"></div>
+                </section>
+
+                <!-- SECTION 4: RÉSULTATS -->
+                <section id="resultats" class="section">
+                    <h2>📊 Saisie des Résultats d'Examens</h2>
+                    
+                    <div class="info-box">
+                        <strong>ℹ️ Enregistrer les résultats des examens</strong><br>
+                        Sélectionnez un examen en attente et saisissez les résultats.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sélectionner un Examen en Attente *</label>
+                        <select id="examenPourResultat">
+                            <option value="">-- Sélectionner un examen --</option>
+                        </select>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group">
+                                <label>Date du Résultat *</label>
+                                <input type="date" id="dateResultat">
+                            </div>
+                            <div class="form-group">
+                                <label>Technicien / Laborantin</label>
+                                <input type="text" id="technicienResultat" placeholder="Nom du technicien">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>Statut du Résultat *</label>
+                                <select id="statutResultat">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="Normal">Normal</option>
+                                    <option value="Anormal">Anormal</option>
+                                    <option value="À Confirmer">À Confirmer</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Valeurs et Résultats *</label>
+                        <textarea id="valeursResultat" rows="4" placeholder="Ex: Glucose: 1.20 g/L (Normal)\nCholestérol: 2.50 g/L (Élevé)..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interprétation Clinique</label>
+                        <textarea id="interpretationResultat" rows="3" placeholder="Analyse et interprétation des résultats..."></textarea>
+                    </div>
+
+                    <button onclick="saisirResultat()">✅ Enregistrer le Résultat</button>
+
+                    <h3 style="margin-top: 40px; margin-bottom: 20px;">Résultats Enregistrés</h3>
+                    <div id="listeResultats"></div>
+                </section>
+
+                <!-- SECTION 5: RAPPORTS MÉDICAUX -->
+                <section id="rapport" class="section">
+                    <h2>📄 Rapports Médicaux Synthétiques</h2>
+                    
+                    <div class="info-box">
+                        <strong>ℹ️ Générer un rapport synthétique</strong><br>
+                        Sélectionnez un patient pour générer un rapport complet de son dossier médical.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sélectionner un Patient *</label>
+                        <select id="patientRapport">
+                            <option value="">-- Sélectionner un patient --</option>
+                        </select>
+                    </div>
+
+                    <button onclick="genererRapport()">📋 Générer le Rapport</button>
+                    <button onclick="window.print()" style="background: #3b82f6; margin-left: 10px;">🖨️ Imprimer le Rapport</button>
+
+                    <div id="contenuRapport"></div>
+                </section>
+
+                <!-- SECTION 6: DOSSIER PATIENT COMPLET -->
+                <section id="dossier" class="section">
+                    <h2>📁 Dossier Patient Complet</h2>
+                    
+                    <div class="info-box">
+                        <strong>ℹ️ Consulter le dossier complet d'un patient</strong><br>
+                        Sélectionnez un patient pour voir tous ses documents.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sélectionner un Patient *</label>
+                        <select id="patientDossier" onchange="afficherDossierComplet()">
+                            <option value="">-- Sélectionner un patient --</option>
+                        </select>
+                    </div>
+
+                    <div id="contenuDossier"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DONNÉES EN MÉMOIRE
+        let patients = JSON.parse(localStorage.getItem('dpi_patients')) || [];
+        let consultations = JSON.parse(localStorage.getItem('dpi_consultations')) || [];
+        let examens = JSON.parse(localStorage.getItem('dpi_examens')) || [];
+        let resultats = JSON.parse(localStorage.getItem('dpi_resultats')) || [];
+
+        // NAVIGATION
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                this.classList.add('active');
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+                
+                // Actualiser les listes
+                if(sectionId === 'patients') afficherPatients();
+                if(sectionId === 'consultations') afficherConsultations();
+                if(sectionId === 'examens') afficherExamens();
+                if(sectionId === 'resultats') afficherResultats();
+            });
+        });
+
+        // ===== PATIENTS =====
+        function creerPatient() {
+            const nom = document.getElementById('nomPatient').value;
+            const dateNaissance = document.getElementById('dateNaissancePatient').value;
+            const sexe = document.getElementById('sexePatient').value;
+            const email = document.getElementById('emailPatient').value;
+            const telephone = document.getElementById('telephonePatient').value;
+            const adresse = document.getElementById('adressePatient').value;
+            const groupeSanguin = document.getElementById('groupeSanguin').value;
+
+            if(!nom || !dateNaissance || !sexe || !telephone) {
+                alert('Veuillez remplir tous les champs obligatoires (*)');
+                return;
+            }
+
+            const patient = {
+                id: Date.now(),
+                nom,
+                dateNaissance,
+                sexe,
+                email,
+                telephone,
+                adresse,
+                groupeSanguin,
+                dateCreation: new Date().toLocaleDateString('fr-FR'),
+                numeroPatient: 'PAT-' + Date.now()
+            };
+
+            patients.push(patient);
+            localStorage.setItem('dpi_patients', JSON.stringify(patients));
+            
+            alert('✅ Patient créé avec succès!\nNuméro: ' + patient.numeroPatient);
+            
+            // Réinitialiser le formulaire
+            document.getElementById('nomPatient').value = '';
+            document.getElementById('dateNaissancePatient').value = '';
+            document.getElementById('sexePatient').value = '';
+            document.getElementById('emailPatient').value = '';
+            document.getElementById('telephonePatient').value = '';
+            document.getElementById('adressePatient').value = '';
+            document.getElementById('groupeSanguin').value = '';
+
+            afficherPatients();
+            mettreAJourSelects();
+        }
+
+        function afficherPatients() {
+            const container = document.getElementById('listePatients');
+            
+            if(patients.length === 0) {
+                container.innerHTML = '<div class="info-box">Aucun patient enregistré</div>';
+                return;
+            }
+
+            container.innerHTML = patients.map(p => `
+                <div class="patient-card" onclick="consulterPatient(${p.id})">
+                    <h4>${p.nom}</h4>
+                    <div class="patient-info">
+                        <p><strong>N° Patient:</strong> ${p.numeroPatient}</p>
+                        <p><strong>Sexe:</strong> ${p.sexe}</p>
+                        <p><strong>Date Naissance:</strong> ${p.dateNaissance}</p>
+                        <p><strong>Téléphone:</strong> ${p.telephone}</p>
+                        ${p.groupeSanguin ? `<p><strong>Groupe Sanguin:</strong> ${p.groupeSanguin}</p>` : ''}
+                        <p><strong>Dossier Créé:</strong> ${p.dateCreation}</p>
+                    </div>
+                    <button onclick="event.stopPropagation(); supprimerPatient(${p.id})" class="btn-danger">Supprimer</button>
+                </div>
+            `).join('');
+        }
+
+        function supprimerPatient(id) {
+            if(confirm('Êtes-vous sûr de vouloir supprimer ce patient et tout son dossier?')) {
+                patients = patients.filter(p => p.id !== id);
+                consultations = consultations.filter(c => c.patientId !== id);
+                examens = examens.filter(e => e.patientId !== id);
+                resultats = resultats.filter(r => r.patientId !== id);
+                
+                localStorage.setItem('dpi_patients', JSON.stringify(patients));
+                localStorage.setItem('dpi_consultations', JSON.stringify(consultations));
+                localStorage.setItem('dpi_examens', JSON.stringify(examens));
+                localStorage.setItem('dpi_resultats', JSON.stringify(resultats));
+                
+                alert('✅ Patient supprimé');
+                afficherPatients();
+                mettreAJourSelects();
+            }
+        }
+
+        // ===== CONSULTATIONS =====
+        function creerConsultation() {
+            const patientId = document.getElementById('patientConsultation').value;
+            const dateConsultation = document.getElementById('dateConsultation').value;
+            const motif = document.getElementById('motifConsultation').value;
+            const medecin = document.getElementById('medecinConsultation').value;
+            const tension = document.getElementById('tensionArtielle').value;
+            const frequence = document.getElementById('frequenceCardiaque').value;
+            const temperature = document.getElementById('temperature').value;
+            const diagnostic = document.getElementById('diagnosticPreliminaire').value;
+
+            if(!patientId || !dateConsultation || !motif || !medecin || !diagnostic) {
+                alert('Veuillez remplir tous les champs obligatoires (*)');
+                return;
+            }
+
+            const consultation = {
+                id: Date.now(),
+                patientId: parseInt(patientId),
+                dateConsultation,
+                motif,
+                medecin,
+                tension,
+                frequence,
+                temperature,
+                diagnostic,
+                numeroConsultation: 'CONS-' + Date.now()
+            };
+
+            consultations.push(consultation);
+            localStorage.setItem('dpi_consultations', JSON.stringify(consultations));
+            
+            alert('✅ Consultation enregistrée!');
+            
+            // Réinitialiser
+            document.getElementById('patientConsultation').value = '';
+            document.getElementById('dateConsultation').value = '';
+            document.getElementById('motifConsultation').value = '';
+            document.getElementById('medecinConsultation').value = '';
+            document.getElementById('tensionArtielle').value = '';
+            document.getElementById('frequenceCardiaque').value = '';
+            document.getElementById('temperature').value = '';
+            document.getElementById('diagnosticPreliminaire').value = '';
+
+            afficherConsultations();
+        }
+
+        function afficherConsultations() {
+            const container = document.getElementById('listeConsultations');
+            
+            if(consultations.length === 0) {
+                container.innerHTML = '<div class="info-box">Aucune consultation enregistrée</div>';
+                return;
+            }
+
+            container.innerHTML = consultations.map(c => {
+                const patient = patients.find(p => p.id === c.patientId);
+                return `
+                    <div class="consultation-item">
+                        <h4>${patient ? patient.nom : 'Patient inconnu'} - ${c.numeroConsultation}</h4>
+                        <p><strong>Date:</strong> ${c.dateConsultation}</p>
+                        <p><strong>Motif:</strong> ${c.motif}</p>
+                        <p><strong>Médecin:</strong> ${c.medecin}</p>
+                        <p><strong>Tension Artérielle:</strong> ${c.tension || 'Non enregistré'}</p>
+                        <p><strong>Fréquence Cardiaque:</strong> ${c.frequence || 'Non enregistré'} bpm</p>
+                        <p><strong>Température:</strong> ${c.temperature || 'Non enregistré'}°C</p>
+                        <p><strong>Diagnostic:</strong> ${c.diagnostic}</p>
+                        <span class="status-badge status-completed">✓ Complété</span>
+                        <button onclick="supprimerConsultation(${c.id})" class="btn-danger" style="margin-top: 10px;">Supprimer</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function supprimerConsultation(id) {
+            if(confirm('Supprimer cette consultation?')) {
+                consultations = consultations.filter(c => c.id !== id);
+                localStorage.setItem('dpi_consultations', JSON.stringify(consultations));
+                afficherConsultations();
+            }
+        }
+
+        // ===== EXAMENS =====
+        function prescrireExamen() {
+            const patientId = document.getElementById('patientExamen').value;
+            const typeExamen = document.getElementById('typeExamen').value;
+            const datePrescription = document.getElementById('datePrescription').value;
+            const medecin = document.getElementById('medecinPrescripteur').value;
+            const indication = document.getElementById('indicationExamen').value;
+            const notes = document.getElementById('notesExamen').value;
+
+            if(!patientId || !typeExamen || !datePrescription || !medecin) {
+                alert('Veuillez remplir tous les champs obligatoires (*)');
+                return;
+            }
+
+            const examen = {
+                id: Date.now(),
+                patientId: parseInt(patientId),
+                type: typeExamen,
+                datePrescription,
+                medecin,
+                indication,
+                notes,
+                statut: 'En Attente',
+                numeroExamen: 'EXAM-' + Date.now(),
+                dateEnregistrement: new Date().toLocaleDateString('fr-FR')
+            };
+
+            examens.push(examen);
+            localStorage.setItem('dpi_examens', JSON.stringify(examens));
+            
+            alert('✅ Examen prescrit!');
+            
+            // Réinitialiser
+            document.getElementById('patientExamen').value = '';
+            document.getElementById('typeExamen').value = '';
+            document.getElementById('datePrescription').value = '';
+            document.getElementById('medecinPrescripteur').value = '';
+            document.getElementById('indicationExamen').value = '';
+            document.getElementById('notesExamen').value = '';
+
+            afficherExamens();
+            mettreAJourExamensResultats();
+        }
+
+        function afficherExamens() {
+            const container = document.getElementById('listeExamens');
+            
+            if(examens.length === 0) {
+                container.innerHTML = '<div class="info-box">Aucun examen prescrit</div>';
+                return;
+            }
+
+            container.innerHTML = examens.map(e => {
+                const patient = patients.find(p => p.id === e.patientId);
+                const resultat = resultats.find(r => r.examenId === e.id);
+                return `
+                    <div class="exam-item">
+                        <h4>${patient ? patient.nom : 'Patient inconnu'} - ${e.numeroExamen}</h4>
+                        <p><strong>Type d'Examen:</strong> ${e.type}</p>
+                        <p><strong>Date Prescrite:</strong> ${e.datePrescription}</p>
+                        <p><strong>Médecin:</strong> ${e.medecin}</p>
+                        ${e.indication ? `<p><strong>Indication:</strong> ${e.indication}</p>` : ''}
+                        ${e.notes ? `<p><strong>Notes:</strong> ${e.notes}</p>` : ''}
+                        <span class="status-badge ${resultat ? 'status-completed' : 'status-pending'}">
+                            ${resultat ? '✓ Résultats Reçus' : '⏳ En Attente'}
+                        </span>
+                        <button onclick="supprimerExamen(${e.id})" class="btn-danger" style="margin-top: 10px;">Supprimer</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function supprimerExamen(id) {
+            if(confirm('Supprimer cet examen?')) {
+                examens = examens.filter(e => e.id !== id);
+                localStorage.setItem('dpi_examens', JSON.stringify(examens));
+                afficherExamens();
+                mettreAJourExamensResultats();
+            }
+        }
+
+        // ===== RÉSULTATS =====
+        function saisirResultat() {
+            const examenId = document.getElementById('examenPourResultat').value;
+            const dateResultat = document.getElementById('dateResultat').value;
+            const technicien = document.getElementById('technicienResultat').value;
+            const statut = document.getElementById('statutResultat').value;
+            const valeurs = document.getElementById('valeursResultat').value;
+            const interpretation = document.getElementById('interpretationResultat').value;
+
+            if(!examenId || !dateResultat || !statut || !valeurs) {
+                alert('Veuillez remplir tous les champs obligatoires (*)');
+                return;
+            }
+
+            const resultat = {
+                id: Date.now(),
+                examenId: parseInt(examenId),
+                patientId: examens.find(e => e.id === parseInt(examenId)).patientId,
+                dateResultat,
+                technicien,
+                statut,
+                valeurs,
+                interpretation,
+                numeroResultat: 'RES-' + Date.now()
+            };
+
+            // Mettre à jour le statut de l'examen
+            const examen = examens.find(e => e.id === parseInt(examenId));
+            if(examen) examen.statut = 'Complété';
+
+            resultats.push(resultat);
+            localStorage.setItem('dpi_examens', JSON.stringify(examens));
+            localStorage.setItem('dpi_resultats', JSON.stringify(resultats));
+            
+            alert('✅ Résultat enregistré!');
+            
+            // Réinitialiser
+            document.getElementById('examenPourResultat').value = '';
+            document.getElementById('dateResultat').value = '';
+            document.getElementById('technicienResultat').value = '';
+            document.getElementById('statutResultat').value = '';
+            document.getElementById('valeursResultat').value = '';
+            document.getElementById('interpretationResultat').value = '';
+
+            afficherResultats();
+            afficherExamens();
+            mettreAJourExamensResultats();
+        }
+
+        function afficherResultats() {
+            const container = document.getElementById('listeResultats');
+            
+            if(resultats.length === 0) {
+                container.innerHTML = '<div class="info-box">Aucun résultat enregistré</div>';
+                return;
+            }
+
+            container.innerHTML = resultats.map(r => {
+                const examen = examens.find(e => e.id === r.examenId);
+                const patient = patients.find(p => p.id === r.patientId);
+                return `
+                    <div class="result-item">
+                        <h4>${patient ? patient.nom : 'Patient inconnu'} - ${r.numeroResultat}</h4>
+                        <p><strong>Type d'Examen:</strong> ${examen ? examen.type : 'Inconnu'}</p>
+                        <p><strong>Date du Résultat:</strong> ${r.dateResultat}</p>
+                        <p><strong>Technicien:</strong> ${r.technicien || 'Non spécifié'}</p>
+                        <p><strong>Statut:</strong> <span class="status-badge status-reviewed">${r.statut}</span></p>
+                        <p><strong>Valeurs:</strong></p>
+                        <div style="background: white; padding: 10px; margin: 10px 0; border-radius: 5px; white-space: pre-wrap;">${r.valeurs}</div>
+                        ${r.interpretation ? `<p><strong>Interprétation:</strong> ${r.interpretation}</p>` : ''}
+                        <button onclick="supprimerResultat(${r.id})" class="btn-danger" style="margin-top: 10px;">Supprimer</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function supprimerResultat(id) {
+            if(confirm('Supprimer ce résultat?')) {
+                resultats = resultats.filter(r => r.id !== id);
+                localStorage.setItem('dpi_resultats', JSON.stringify(resultats));
+                afficherResultats();
+                mettreAJourExamensResultats();
+            }
+        }
+
+        // ===== RAPPORT MÉDICAL =====
+        function genererRapport() {
+            const patientId = document.getElementById('patientRapport').value;
+            
+            if(!patientId) {
+                alert('Veuillez sélectionner un patient');
+                return;
+            }
+
+            const patient = patients.find(p => p.id === parseInt(patientId));
+            const consultationsPatient = consultations.filter(c => c.patientId === parseInt(patientId));
+            const examensPatient = examens.filter(e => e.patientId === parseInt(patientId));
+            const resultatsPatient = resultats.filter(r => r.patientId === parseInt(patientId));
+
+            let html = `
+                <div class="report-container">
+                    <div class="report-header">
+                        <h2>RAPPORT MÉDICAL SYNTHÉTIQUE</h2>
+                        <p>Dossier Patient Informatisé (DPI)</p>
+                    </div>
+
+                    <div class="report-section">
+                        <h4>📋 IDENTITÉ DU PATIENT</h4>
+                        <div class="report-item">
+                            <strong>Nom et Prénoms:</strong> ${patient.nom}
+                        </div>
+                        <div class="report-item">
+                            <strong>Numéro de Patient:</strong> ${patient.numeroPatient}
+                        </div>
+                        <div class="report-item">
+                            <strong>Date de Naissance:</strong> ${patient.dateNaissance}
+                        </div>
+                        <div class="report-item">
+                            <strong>Sexe:</strong> ${patient.sexe}
+                        </div>
+                        <div class="report-item">
+                            <strong>Groupe Sanguin:</strong> ${patient.groupeSanguin || 'Non enregistré'}
+                        </div>
+                        <div class="report-item">
+                            <strong>Téléphone:</strong> ${patient.telephone}
+                        </div>
+                        <div class="report-item">
+                            <strong>Email:</strong> ${patient.email || 'Non enregistré'}
+                        </div>
+                        <div class="report-item">
+                            <strong>Adresse:</strong> ${patient.adresse || 'Non enregistrée'}
+                        </div>
+                    </div>
+            `;
+
+            if(consultationsPatient.length > 0) {
+                html += `
+                    <div class="report-section">
+                        <h4>🏥 CONSULTATIONS</h4>
+                `;
+                consultationsPatient.forEach(c => {
+                    html += `
+                        <div class="report-item">
+                            <strong>Date:</strong> ${c.dateConsultation}<br>
+                            <strong>Motif:</strong> ${c.motif}<br>
+                            <strong>Médecin:</strong> ${c.medecin}<br>
+                            <strong>Tension Artérielle:</strong> ${c.tension || 'N/A'}<br>
+                            <strong>Fréquence Cardiaque:</strong> ${c.frequence || 'N/A'} bpm<br>
+                            <strong>Température:</strong> ${c.temperature || 'N/A'}°C<br>
+                            <strong>Diagnostic:</strong> ${c.diagnostic}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            if(examensPatient.length > 0) {
+                html += `
+                    <div class="report-section">
+                        <h4>🔬 EXAMENS PRESCRITS</h4>
+                `;
+                examensPatient.forEach(e => {
+                    html += `
+                        <div class="report-item">
+                            <strong>Type:</strong> ${e.type}<br>
+                            <strong>Date Prescrite:</strong> ${e.datePrescription}<br>
+                            <strong>Médecin Prescripteur:</strong> ${e.medecin}<br>
+                            <strong>Statut:</strong> ${e.statut}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            if(resultatsPatient.length > 0) {
+                html += `
+                    <div class="report-section">
+                        <h4>📊 RÉSULTATS D'EXAMENS</h4>
+                `;
+                resultatsPatient.forEach(r => {
+                    const examen = examens.find(e => e.id === r.examenId);
+                    html += `
+                        <div class="report-item">
+                            <strong>Examen:</strong> ${examen ? examen.type : 'Inconnu'}<br>
+                            <strong>Date du Résultat:</strong> ${r.dateResultat}<br>
+                            <strong>Statut:</strong> ${r.statut}<br>
+                            <strong>Valeurs:</strong><br>
+                            <pre>${r.valeurs}</pre>
+                            ${r.interpretation ? `<strong>Interprétation:</strong> ${r.interpretation}` : ''}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            html += `
+                    <div class="report-section">
+                        <p style="font-size: 0.9em; color: #666; margin-top: 30px;">
+                            <strong>Généré le:</strong> ${new Date().toLocaleDateString('fr-FR', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})}
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contenuRapport').innerHTML = html;
+        }
+
+        // ===== DOSSIER COMPLET =====
+        function afficherDossierComplet() {
+            const patientId = document.getElementById('patientDossier').value;
+            
+            if(!patientId) {
+                document.getElementById('contenuDossier').innerHTML = '';
+                return;
+            }
+
+            const patient = patients.find(p => p.id === parseInt(patientId));
+            const consultationsPatient = consultations.filter(c => c.patientId === parseInt(patientId));
+            const examensPatient = examens.filter(e => e.patientId === parseInt(patientId));
+            const resultatsPatient = resultats.filter(r => r.patientId === parseInt(patientId));
+
+            let html = `
+                <div style="margin-top: 30px;">
+                    <div class="card">
+                        <h3>👤 Informations Personnelles</h3>
+                        <p><strong>Numéro:</strong> ${patient.numeroPatient}</p>
+                        <p><strong>Nom:</strong> ${patient.nom}</p>
+                        <p><strong>Date de Naissance:</strong> ${patient.dateNaissance}</p>
+                        <p><strong>Sexe:</strong> ${patient.sexe}</p>
+                        <p><strong>Groupe Sanguin:</strong> ${patient.groupeSanguin || 'Non enregistré'}</p>
+                        <p><strong>Téléphone:</strong> ${patient.telephone}</p>
+                        <p><strong>Email:</strong> ${patient.email || 'Non enregistré'}</p>
+                        <p><strong>Adresse:</strong> ${patient.adresse || 'Non enregistrée'}</p>
+                        <p><strong>Dossier Créé:</strong> ${patient.dateCreation}</p>
+                    </div>
+            `;
+
+            if(consultationsPatient.length > 0) {
+                html += `<h3 style="margin-top: 30px;">📋 Consultations (${consultationsPatient.length})</h3>`;
+                consultationsPatient.forEach(c => {
+                    html += `
+                        <div class="card">
+                            <h4>${c.numeroConsultation} - ${c.dateConsultation}</h4>
+                            <p><strong>Motif:</strong> ${c.motif}</p>
+                            <p><strong>Médecin:</strong> ${c.medecin}</p>
+                            <p><strong>Diagnostic:</strong> ${c.diagnostic}</p>
+                        </div>
+                    `;
+                });
+            }
+
+            if(examensPatient.length > 0) {
+                html += `<h3 style="margin-top: 30px;">🔬 Examens (${examensPatient.length})</h3>`;
+                examensPatient.forEach(e => {
+                    html += `
+                        <div class="card">
+                            <h4>${e.numeroExamen} - ${e.type}</h4>
+                            <p><strong>Date Prescrite:</strong> ${e.datePrescription}</p>
+                            <p><strong>Statut:</strong> ${e.statut}</p>
+                        </div>
+                    `;
+                });
+            }
+
+            if(resultatsPatient.length > 0) {
+                html += `<h3 style="margin-top: 30px;">📊 Résultats (${resultatsPatient.length})</h3>`;
+                resultatsPatient.forEach(r => {
+                    const examen = examens.find(e => e.id === r.examenId);
+                    html += `
+                        <div class="card">
+                            <h4>${r.numeroResultat} - ${examen ? examen.type : 'Inconnu'}</h4>
+                            <p><strong>Date:</strong> ${r.dateResultat}</p>
+                            <p><strong>Statut:</strong> ${r.statut}</p>
+                            <p><strong>Valeurs:</strong></p>
+                            <pre style="background: white; padding: 10px; border-radius: 5px;">${r.valeurs}</pre>
+                        </div>
+                    `;
+                });
+            }
+
+            html += `</div>`;
+
+            document.getElementById('contenuDossier').innerHTML = html;
+        }
+
+        // ===== MISES À JOUR DES SELECTS =====
+        function mettreAJourSelects() {
+            const selects = ['patientConsultation', 'patientExamen', 'patientRapport', 'patientDossier'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if(select) {
+                    const currentValue = select.value;
+                    select.innerHTML = '<option value="">-- Sélectionner un patient --</option>';
+                    patients.forEach(p => {
+                        const option = document.createElement('option');
+                        option.value = p.id;
+                        option.textContent = p.nom;
+                        select.appendChild(option);
+                    });
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function mettreAJourExamensResultats() {
+            const select = document.getElementById('examenPourResultat');
+            if(select) {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">-- Sélectionner un examen --</option>';
+                
+                examens.filter(e => e.statut === 'En Attente').forEach(e => {
+                    const patient = patients.find(p => p.id === e.patientId);
+                    const option = document.createElement('option');
+                    option.value = e.id;
+                    option.textContent = `${patient ? patient.nom : 'Patient inconnu'} - ${e.type} (${e.datePrescription})`;
+                    select.appendChild(option);
+                });
+                
+                select.value = currentValue;
+            }
+        }
+
+        // INITIALISATION
+        mettreAJourSelects();
+        mettreAJourExamensResultats();
+        afficherPatients();
+
+        // Données de démonstration (optionnel)
+        function chargerDemonstration() {
+            if(patients.length === 0) {
+                const patientDemo = {
+                    id: 1,
+                    nom: "Dupont Jean-Claude",
+                    dateNaissance: "1965-03-15",
+                    sexe: "Masculin",
+                    email: "jc.dupont@email.com",
+                    telephone: "+237 670 123 456",
+                    adresse: "Maroua, Cameroun",
+                    groupeSanguin: "O+",
+                    dateCreation: new Date().toLocaleDateString('fr-FR'),
+                    numeroPatient: 'PAT-' + Date.now()
+                };
+                
+                patients.push(patientDemo);
+                localStorage.setItem('dpi_patients', JSON.stringify(patients));
+                mettreAJourSelects();
+                afficherPatients();
+            }
+        }
+
+        // Décommenter pour charger des données de démonstration
+        // chargerDemonstration();
+    </script>
+</body>
+</html>
